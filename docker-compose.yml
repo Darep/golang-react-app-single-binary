@@ -2,8 +2,9 @@
 
 services:
   app:
-    build: .
+    image: golang:1.27
     command: go run .
+    working_dir: /app
     environment:
       - HOST=
       - PORT=8080

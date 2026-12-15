@@ -14,6 +14,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/joho/godotenv"
+
+	// Embed root certificates, so outgoing HTTPS works even if the system has none (e.g. "scratch" Docker image)
+	_ "golang.org/x/crypto/x509roots/fallback"
 )
 
 func main() {

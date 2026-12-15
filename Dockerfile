@@ -18,10 +18,14 @@ RUN go mod download
 COPY main.go .
 COPY --from=frontend-build /app/dist /app/frontend/dist
 
-RUN CGO_ENABLED=1 go build -o react-app
+# Static binary (no libc needed), without debug symbols
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o react-app
 
 # ---- Runtime ----
-FROM golang:1.27 AS runtime
+# Empty image with only the binary in it, runs as a non-root user
+FROM scratch AS runtime
+
+USER 65532:65532
 
 WORKDIR /app
 
