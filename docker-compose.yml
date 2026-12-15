@@ -4,7 +4,7 @@ services:
   app:
     image: golang:1.27
     # Docker creates the mount point of the node_modules volume (see below) as root, so give it back to the owner of the repo
-    command: bash -c "mkdir -p frontend/node_modules && chown --reference=frontend frontend/node_modules && go run ."
+    command: bash -c "mkdir -p frontend/node_modules && chown --reference=frontend frontend/node_modules && go run github.com/air-verse/air@v1.67.5"
     working_dir: /app
     environment:
       - HOST=

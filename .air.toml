@@ -1,0 +1,10 @@
+# Config for air, which rebuilds & restarts the Golang server on changes (used in docker-compose.yml)
+
+# Keep build artifacts out of the repo
+tmp_dir = "/tmp/air"
+
+[build]
+cmd = "go build -buildvcs=false -o /tmp/air/react-app ."
+bin = "/tmp/air/react-app"
+include_ext = ["go"]
+exclude_dir = ["frontend"]

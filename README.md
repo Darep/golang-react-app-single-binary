@@ -15,6 +15,8 @@ docker compose up
 
 This will start a dev server for the React app and the Golang server. The Golang app will proxy requests to the React app.
 
+Changes to both are picked up automatically: Vite hot-reloads the React app, and [air](https://github.com/air-verse/air) rebuilds & restarts the Golang server.
+
 Open [http://localhost:8080](http://localhost:8080).
 
 ### Without Docker
