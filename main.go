@@ -10,6 +10,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"path"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -77,15 +78,17 @@ func frontendHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Check if the request is for a file (has an extension) or if the file exists
-		path := strings.TrimPrefix(r.URL.Path, "/")
+		filename := strings.TrimPrefix(r.URL.Path, "/")
 
 		// Try to open the file
-		file, err := subFS.Open(path)
+		file, err := subFS.Open(filename)
 		if err == nil {
 			file.Close()
 			// File exists, serve it normally
 			http.FileServer(http.FS(subFS)).ServeHTTP(w, r)
+		} else if path.Ext(filename) != "" {
+			// Path has a file extension, so it's a missing file (e.g. an old JS bundle) and not a client-side route
+			http.NotFound(w, r)
 		} else {
 			// File doesn't exist, serve index.html for client-side routing
 			// This enables SPA functionality
