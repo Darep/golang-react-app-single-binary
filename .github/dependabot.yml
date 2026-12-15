@@ -32,6 +32,14 @@ updates:
     groups:
       go:
         patterns: ['*']
+    ignore:
+      # Has no tagged versions, which makes Dependabot fail. Needs to be updated by hand:
+      # go get golang.org/x/crypto/x509roots/fallback@latest
+      - dependency-name: golang.org/x/crypto/x509roots/fallback
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
 
   - package-ecosystem: docker
     directory: /
