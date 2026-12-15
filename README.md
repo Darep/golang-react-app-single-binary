@@ -1,6 +1,6 @@
 # Golang+React+Vite Single Binary app
 
-This is an example/demo/boilplate of a Vite + React app served in a single binary using Golang.
+This is an example/demo/boilerplate of a Vite + React app served in a single binary using Golang.
 
 The Vite app is in [frontend/](./frontend) directory. You can change it to Next.js or anything **that builds into static files**.  
 The Golang code is in [main.go](./main.go), it uses [chi](https://github.com/go-chi/chi) and you can modify it to provide an API for the frontend.
@@ -22,11 +22,11 @@ Open [http://localhost:8080](http://localhost:8080).
 If you don't want to use Docker, you can open two terminals and run the backend & frontend separately:
 
 ```bash
-cd frontend && npm run dev
+cd frontend && npm install && npm run dev
 ```
 
 ```bash
-ENV=dev VITE_URL=http://localhost:5137 go run ./main.go
+ENV=dev VITE_URL=http://localhost:5173 go run ./main.go
 ```
 
 ### Env vars
@@ -44,7 +44,7 @@ HOST=
 PORT=8080
 
 # URL to the Vite dev server (used only in dev env, not when building the "prod" binary)
-VITE_URL=http://localhost:5137
+VITE_URL=http://localhost:5173
 ```
 
 ## Understand
@@ -60,7 +60,7 @@ Frontend is completely isolated into the [frontend/](./frontend) directory.
 To build to a single binary locally:
 
 ```bash
-cd frontend && npm run build && cd ..
+cd frontend && npm ci && npm run build && cd ..
 go build -o react-app main.go
 ```
 
@@ -82,7 +82,7 @@ In build, we use `go:embed` to embed the frontend into the binary.
 
 ### Build Docker image
 
-Alternativel, you can build the binary into a Docker image:
+Alternatively, you can build the binary into a Docker image:
 
 ```bash
 docker build -t react-go .
