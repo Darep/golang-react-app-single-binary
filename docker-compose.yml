@@ -14,7 +14,7 @@ services:
     volumes:
       - .:/app
   vite:
-    image: node:20
+    image: node:26
     command: bash -c "cd frontend && npm i && npm run dev -- --host vite --port 5173"
     working_dir: /app
     volumes:
