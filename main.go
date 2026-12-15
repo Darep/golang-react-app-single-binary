@@ -10,6 +10,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -77,10 +78,10 @@ func frontendHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// Check if the request is for a file (has an extension) or if the file exists
-		path := r.URL.Path
+		path := strings.TrimPrefix(r.URL.Path, "/")
 
 		// Try to open the file
-		file, err := subFS.Open(path[1:]) // Remove leading slash
+		file, err := subFS.Open(path)
 		if err == nil {
 			file.Close()
 			// File exists, serve it normally
