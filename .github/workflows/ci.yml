@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Loads the app in a browser and prints the resulting HTML
+      RENDER: google-chrome --headless --no-sandbox --virtual-time-budget=10000 --dump-dom http://localhost:8080
+      # Comes from the API, so seeing it means that both the frontend and the backend work
+      EXPECTED: Hello, Gopher!
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Vet Golang code
+        run: go vet ./...
+
+      - name: Test production image
+        run: |
+          docker build -t react-go .
+          docker run -d --name react-go -p 8080:8080 react-go
+          curl -sSf -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080
+          $RENDER | grep -F "$EXPECTED"
+          docker rm -f react-go
+
+      - name: Test dev env
+        run: |
+          docker compose up -d
+          curl -sSf -o /dev/null --retry 120 --retry-delay 1 --retry-all-errors http://localhost:8080
+          $RENDER | grep -F "$EXPECTED"
+          docker compose down
+
+      - name: Show logs
+        if: failure()
+        run: |
+          docker logs react-go || true
+          docker compose logs
+
+  # Merge Dependabot's PRs when the tests pass. Skipped if somebody else has pushed to the PR.
+  merge-dependabot:
+    needs: test
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      !startsWith(github.head_ref, 'dependabot/github_actions/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - run: gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

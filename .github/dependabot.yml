@@ -1,0 +1,71 @@
+# Dependabot keeps the dependencies up to date. Its PRs are merged automatically when they
+# pass the tests, see workflows/ci.yml
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    # Skip versions released in the last few days, in case they turn out to be broken or malicious.
+    # Doesn't apply to security updates.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+    groups:
+      # Majors are separate, so that a breaking one doesn't block the others
+      frontend-minor:
+        update-types: [minor, patch]
+      frontend-major:
+        update-types: [major]
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+    groups:
+      go:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+    groups:
+      docker:
+        patterns: ['*']
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+    groups:
+      docker-compose:
+        patterns: ['*']
+
+  # These need to be merged by hand, as workflows aren't allowed to change workflow files
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+    groups:
+      github-actions:
+        patterns: ['*']
